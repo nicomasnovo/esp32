@@ -1,0 +1,21 @@
+.DS_Store
+.vscode/
+
+# Compilados (C/C++, Circle)
+*.o
+*.d
+*.elf
+*.lst
+*.map
+
+# PlatformIO
+.pio/
+
+# Credenciales
+**/src/config.h
+
+# pizero-juegos: Circle se descarga con setup.sh; el simulador genera binario y capturas
+pizero-juegos/circle/
+pizero-juegos/app/kernel.img
+pizero-juegos/sim/bingo-sim
+pizero-juegos/sim/out/
