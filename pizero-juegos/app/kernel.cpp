@@ -5,33 +5,45 @@
 //   Inicio: 3 categorías
 //     JUEGOS:     Bingo, Gato, Mayor o menor
 //     TIEMPO:     Cronómetro, Cuenta regresiva
-//     UTILIDADES: Dados, Contadores (anotador), Sorteo
+//     UTILIDADES: Dados, Moneda, Contadores (anotador), Sorteo
 //   En cualquier juego: botón MENU o mantener apretado 5 s -> vuelve a su categoría
 //   En una categoría: VOLVER o mantener 5 s -> inicio
 //   En el inicio: AJUSTAR TOQUE o mantener 5 s -> ajustar el táctil (tocar 3 cruces)
 //
 #include "kernel.h"
 #include "games.h"
+#include "icons.h"
 #include <circle/timer.h>
 #include <circle/util.h>
 
-struct TItem { const char *pName; void (*pRun) (TApp &); };
-struct TCategory { const char *pName; const char *pDesc; unsigned nItems; TItem Items[3]; };
+struct TItem { const char *pName; void (*pRun) (TApp &); TIcon Icon; };
+struct TCategory { const char *pName; const char *pDesc; TIcon Icon; unsigned nItems; TItem Items[4]; };
 
 static const TCategory s_Cat[3] = {
-	{"JUEGOS", "BINGO, GATO, MAYOR O MENOR", 3,
-		{{"BINGO", Bingo}, {"GATO", Gato}, {"MAYOR O MENOR", Mayor}}},
-	{"TIEMPO", "CRONOMETRO, CUENTA REGRESIVA", 2,
-		{{"CRONOMETRO", Crono}, {"CUENTA REGRESIVA", Reloj}}},
-	{"UTILIDADES", "DADOS, CONTADORES, SORTEO", 3,
-		{{"DADOS", Dados}, {"CONTADORES", Cartas}, {"SORTEO", Sorteo}}},
+	{"JUEGOS", "BINGO, GATO, MAYOR O MENOR", IconDie, 3,
+		{{"BINGO", Bingo, IconBall}, {"GATO", Gato, IconGrid}, {"MAYOR O MENOR", Mayor, IconCards}}},
+	{"TIEMPO", "CRONOMETRO, CUENTA REGRESIVA", IconClock, 2,
+		{{"CRONOMETRO", Crono, IconStopwatch}, {"CUENTA REGRESIVA", Reloj, IconHourglass}}},
+	{"UTILIDADES", "DADOS, MONEDA, CONTADORES, SORTEO", IconCalc, 4,
+		{{"DADOS", Dados, IconDie}, {"MONEDA", Moneda, IconCoin}, {"CONTADORES", Cartas, IconPlus}, {"SORTEO", Sorteo, IconTicket}}},
 };
 
-// filas grandes, iguales en el inicio y en cada categoría
+// filas grandes: 3 de 82 px (inicio y categorías de hasta 3), o 4 de 62 px
 #define ROW_X	8
 #define ROW_W	464
-#define ROW_H	82
-static const int s_RowY[3] = {54, 142, 230};
+#define ROW_TOP	54
+#define ICON_CX	52		// centro de los íconos, a la izquierda de cada fila
+#define TEXT_X	96		// el texto empieza después del ícono
+
+static int RowH (unsigned n)
+{
+	return n <= 3 ? 82 : 62;
+}
+
+static int RowY (unsigned i, unsigned n)
+{
+	return ROW_TOP + i * (RowH (n) + (n <= 3 ? 6 : 4));
+}
 
 #define CAL_X	300		// AJUSTAR TOQUE, arriba a la derecha del inicio
 #define CAL_Y	8
@@ -61,10 +73,11 @@ void CKernel::DrawHome (void)
 	m_Lcd.Button (CAL_X, CAL_Y, CAL_W, CAL_H, "AJUSTAR TOQUE", 1, DEEP, WHITE);
 	for (unsigned i = 0; i < 3; i++)
 	{
-		int y = s_RowY[i];
-		m_Lcd.Fill (ROW_X, y, ROW_W, ROW_H, SUN);
-		m_Lcd.Text (ROW_X + 16, y + 10, s_Cat[i].pName, 3, INK, SUN);
-		m_Lcd.Text (ROW_X + 16, y + 62, s_Cat[i].pDesc, 1, DEEP, SUN);
+		int y = RowY (i, 3);
+		m_Lcd.Fill (ROW_X, y, ROW_W, RowH (3), SUN);
+		DrawIcon (&m_Lcd, s_Cat[i].Icon, ICON_CX, y + RowH (3) / 2, 62, SUN);
+		m_Lcd.Text (TEXT_X, y + 10, s_Cat[i].pName, 3, INK, SUN);
+		m_Lcd.Text (TEXT_X, y + 62, s_Cat[i].pDesc, 1, DEEP, SUN);
 	}
 }
 
@@ -75,7 +88,14 @@ void CKernel::DrawCategory (unsigned c)
 	m_Lcd.Text (BACK_X + BACK_W + 16, 20, s_Cat[c].pName, 2, SUN, RED);
 	for (unsigned i = 0; i < s_Cat[c].nItems; i++)
 	{
-		m_Lcd.Button (ROW_X, s_RowY[i], ROW_W, ROW_H, s_Cat[c].Items[i].pName, 3, SUN, INK);
+		unsigned n = s_Cat[c].nItems;
+		int y = RowY (i, n), h = RowH (n);
+		const char *pName = s_Cat[c].Items[i].pName;
+		m_Lcd.Fill (ROW_X, y, ROW_W, h, SUN);
+		DrawIcon (&m_Lcd, s_Cat[c].Items[i].Icon, ICON_CX, y + h / 2, h - 18, SUN);
+		// el nombre centrado en lo que queda a la derecha del ícono; si no cabe grande, más chico
+		unsigned scale = m_Lcd.TextW (pName, 3) <= (unsigned) (ROW_X + ROW_W - TEXT_X - 8) ? 3 : 2;
+		m_Lcd.TextC ((TEXT_X + ROW_X + ROW_W) / 2, y + (h - (int) m_Lcd.TextH (scale)) / 2, pName, scale, INK, SUN);
 	}
 }
 
@@ -84,7 +104,7 @@ static int RowAt (const TTouchEvent &ev, unsigned n)
 {
 	for (unsigned i = 0; i < n; i++)
 	{
-		if (In (ev, ROW_X, s_RowY[i], ROW_W, ROW_H, 3)) return i;
+		if (In (ev, ROW_X, RowY (i, n), ROW_W, RowH (n), 2)) return i;
 	}
 	return -1;
 }

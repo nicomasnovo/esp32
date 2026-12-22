@@ -4,7 +4,7 @@ Proyectos de hardware hechos con Raspberry Pi y ESP32. Cada carpeta es un proyec
 
 | Proyecto | Placa | Qué es |
 |---|---|---|
-| [pizero-juegos](pizero-juegos) | Raspberry Pi Zero W + pantalla táctil de 3,5" | Juegos (bingo, gato, mayor o menor), tiempo (cronómetro, cuenta regresiva) y utilidades (dados, contadores, sorteo), sin sistema operativo (bare metal, con Circle) |
+| [pizero-juegos](pizero-juegos) | Raspberry Pi Zero W + pantalla táctil de 3,5" | Juegos (bingo, gato, mayor o menor), tiempo (cronómetro, cuenta regresiva) y utilidades (dados, moneda, contadores, sorteo), sin sistema operativo (bare metal, con Circle) |
 | [ota-demo](ota-demo) | ESP32 + TFT ST7735 de 0,96" | Actualización del firmware por WiFi (OTA), con PlatformIO |
 
 ## Convenciones

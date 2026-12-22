@@ -4,7 +4,7 @@ Consola de mesa táctil con juegos y utilidades, ordenados en 3 categorías:
 
 - **Juegos:** Bingo, Gato (tateti para 2 jugadores) y Mayor o menor.
 - **Tiempo:** Cronómetro y Cuenta regresiva.
-- **Utilidades:** Dados, Contadores (anotador de 2 equipos) y Sorteo.
+- **Utilidades:** Dados, Moneda (cara o sello), Contadores (anotador de 2 equipos) y Sorteo.
 
 Corre **sin sistema operativo** (bare metal, con la librería [Circle](https://github.com/rsta2/circle)). Prende en pocos segundos y, como nunca escribe en la SD, se puede desenchufar en cualquier momento sin riesgo de dañarla.
 
@@ -28,7 +28,7 @@ La pantalla se enchufa directo sobre el GPIO de la Pi.
 
 ## Juegos y uso
 
-Al prender aparece el **INICIO**, con las 3 categorías (JUEGOS, TIEMPO, UTILIDADES) y un botón **AJUSTAR TOQUE** arriba a la derecha. Al tocar una categoría aparecen sus juegos; **VOLVER** (o mantener 5 segundos) regresa al inicio.
+Al prender aparece el **INICIO**, con las 3 categorías y sus íconos (JUEGOS con un dado, TIEMPO con un reloj, UTILIDADES con una calculadora) y un botón **AJUSTAR TOQUE** arriba a la derecha. Al tocar una categoría aparecen sus juegos, cada uno con su ícono; **VOLVER** (o mantener 5 segundos) regresa al inicio.
 
 En todos los juegos:
 
@@ -45,6 +45,7 @@ En todos los juegos:
 | **Dados** | Dados D4, D6, D8, D10, D12, D20 o D100, de 1 a 6 a la vez (botones − y +). LANZAR, o tocar la zona de los dados, los tira todos juntos con una animación corta. Muestra cada resultado y la suma. |
 | **Mayor o menor** | Hay una carta a la vista (de A a K). Elegí si la siguiente será MAYOR o MENOR: cada acierto suma un punto y la carta nueva pasa a ser la de la vista. Si sale igual, no pasa nada; si fallás, se pierde la racha. Guarda el récord. **NUEVA** empieza otra partida. |
 | **Cronómetro** | Minutos, segundos y décimas, en números grandes. INICIAR, PAUSA y SEGUIR en el botón grande. Mientras corre, **VUELTA** marca vueltas (se ven las últimas 4 con su duración); en pausa, ese botón pasa a **REINICIAR**. Sigue contando aunque vayas al menú. |
+| **Moneda** | Cara o sello. Al LANZAR (o tocar la moneda), gira en el aire: se agranda al subir, se achica al caer y se va frenando. **Cada lanzamiento tarda distinto, entre 2 y 5 segundos.** Cara es dorada y sello plateado; lleva la cuenta de cuántas caras y sellos salieron (REINICIAR, con dos toques, la borra). |
 | **Sorteo** | Saca un número al azar del 1 al N, **sin repetir** hasta REINICIAR (para rifas, turnos o quién empieza). N va de 2 a 99 con los botones −10, −1, +1 y +10; cambiarlo empieza de nuevo. Muestra cuántos salieron y los últimos 8. Se sortea con SORTEAR o tocando el número grande. |
 | **Cuenta regresiva** | Tiempos fijos de 15 s, 30 s, 1 min, 1:30 y 2 min, o a mano con −1M, −10S, +10S y +1M (de 5 s a 9:59). Se puede pausar y SEGUIR. Al llegar a 0, la pantalla parpadea con "TIEMPO!": **REPETIR** arranca de nuevo el mismo tiempo y **LISTO** lo deja listo para iniciar. |
 
@@ -66,7 +67,8 @@ app/        código fuente (C++ con Circle)
   lcd.*       driver de la pantalla ILI9486 (rectángulos, texto, líneas, círculos)
   touch.*     driver del táctil XPT2046 (mediana de 7 lecturas, toque y mantener)
   games.h     funciones compartidas: botón MENU, confirmación "SEGURO?"
-  bingo.cpp, gato.cpp, mayor.cpp, crono.cpp, dados.cpp, sorteo.cpp
+  icons.*     íconos de los menús (dibujados con rectángulos, círculos y líneas)
+  bingo.cpp, gato.cpp, mayor.cpp, crono.cpp, dados.cpp, moneda.cpp, sorteo.cpp
   reloj.cpp   cuenta regresiva
   cartas.cpp  contadores (anotador NOSOTROS / ELLOS)
 sd/         contenido listo para la microSD (firmware de arranque + kernel.img)

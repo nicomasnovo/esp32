@@ -77,5 +77,6 @@ void Dados (TApp &app);
 void Crono (TApp &app);
 void Mayor (TApp &app);
 void Sorteo (TApp &app);
+void Moneda (TApp &app);
 
 #endif

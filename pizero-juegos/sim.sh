@@ -6,7 +6,7 @@
 set -e
 cd "$(dirname "$0")"
 c++ -std=c++17 -O2 -w -Isim/fake -idirafter circle/include \
-	sim/sim.cpp app/kernel.cpp app/lcd.cpp app/touch.cpp app/bingo.cpp app/cartas.cpp app/reloj.cpp app/gato.cpp app/dados.cpp app/crono.cpp app/mayor.cpp app/sorteo.cpp circle/lib/chargenerator.cpp circle/lib/font8x16.cpp \
+	sim/sim.cpp app/kernel.cpp app/lcd.cpp app/touch.cpp app/bingo.cpp app/cartas.cpp app/reloj.cpp app/gato.cpp app/dados.cpp app/crono.cpp app/mayor.cpp app/sorteo.cpp app/moneda.cpp app/icons.cpp circle/lib/chargenerator.cpp circle/lib/font8x16.cpp \
 	-lz -o sim/bingo-sim
 rm -rf sim/out && mkdir -p sim/out/video
 cd sim

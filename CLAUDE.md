@@ -47,17 +47,18 @@ cd pizero-juegos
 ./build.sh          # compila -> sd/kernel.img
 ```
 
-- **Siempre verifica con el simulador antes de entregar.** Toques `x,y`, mantener `h`, esperar `wN`, repetir `'x,y*N'` (con comillas en zsh) y `video ...` para armar un mp4. Las coordenadas son las de la pantalla, de 480x320.
+- **Simulador solo cuando haga falta** (el usuario pidió cuidar el crédito): úsalo para pantallas nuevas o dibujos que no se puedan verificar leyendo el código, con pocas corridas y juntando varias capturas en una sola imagen (`ffmpeg ... xstack`). No lo corras para cambios chicos o evidentes, ni para videos salvo que sea necesario. Uso: Toques `x,y`, mantener `h`, esperar `wN`, repetir `'x,y*N'` (con comillas en zsh) y `video ...` para armar un mp4. Las coordenadas son las de la pantalla, de 480x320.
 - Para entregar, dale el comando para copiar `sd/kernel.img` a la SD (está en el README del proyecto). En una SD nueva hay que copiar todo `sd/`.
 - El arranque por USB (rpiboot) **no funcionó** con 3 cables distintos: está descartado, no lo vuelvas a proponer.
 - Detalles técnicos que costaron:
   - Circle `CCharGenerator`: `GetCharHeight()` vale 19 (16 + 3 de interlineado). Para dibujar usa `GetUnderline()` (16), o el texto escalado se pasa de `s_Buf` en `lcd.cpp`.
   - El táctil es malo: botones grandes, margen en `In()` (games.h) y confirmación de dos toques para borrar.
   - Calibración por defecto en `app/touch.h` (`TOUCH_DEF_*`). Si el usuario manda una línea `CAL s a0 a1 b0 b1`, cópiala ahí.
+  - En el simulador, cada envío a la pantalla consume tiempo como en la Pi (16 MHz). Sin eso, las animaciones que no tienen pausas, como la moneda, no terminan nunca.
   - El simulador (`sim/`) reemplaza los headers de Circle por `sim/fake/circle/*.h`. Si un juego usa otra API de Circle, hay que agregarla ahí.
-  - Menú en dos niveles: INICIO con 3 categorías y, dentro de cada una, hasta 3 juegos en filas. Todo está definido en `s_Cat` (`kernel.cpp`).
-- Si agregas un juego: un `.cpp` con `void Nombre (TApp &)`, su prototipo en `games.h`, una entrada en la categoría que corresponda en `s_Cat` (máximo 3 por categoría; si no entra, hay que pensar otra fila o categoría) y el archivo en `app/Makefile` (`OBJS`) **y** en `sim.sh`.
-- Coordenadas para el simulador: las filas del inicio y de las categorías están en y=90, 180 y 270 (x=240). VOLVER y MENU están en (50,28) y AJUSTAR TOQUE en (400,28). Por ejemplo, para entrar al sorteo: `./sim.sh 240,270 240,270`.
+  - Menú en dos niveles: INICIO con 3 categorías y, dentro de cada una, hasta 4 juegos en filas (3 filas de 82 px o 4 de 62 px). Todo está definido en `s_Cat` (`kernel.cpp`), con el ícono de cada fila (`TIcon`, dibujados en `icons.cpp`).
+- Si agregas un juego: un `.cpp` con `void Nombre (TApp &)`, su prototipo en `games.h`, una entrada con ícono en la categoría que corresponda en `s_Cat` (máximo 4 por categoría) y el archivo en `app/Makefile` (`OBJS`) **y** en `sim.sh`.
+- Coordenadas para el simulador: las filas del inicio y de las categorías de 3 están en y=90, 180 y 270 (x=240); en UTILIDADES (4 filas) están en y=85, 150, 215 y 280. VOLVER y MENU están en (50,28) y AJUSTAR TOQUE en (400,28). Por ejemplo, para entrar al sorteo: `./sim.sh 240,270 240,270`.
 - Patrón de cada juego: estado en variables `static` (sobrevive al salir), `DrawAll()` y un bucle con `Poll()`. `TouchHold` o `InMenu()` hacen `return`, y se vuelve a la categoría.
 - Ideas pendientes: parlante MAX98357A por I2S (GPIO 18, 19 y 21) y fijar la calibración real del táctil.
 

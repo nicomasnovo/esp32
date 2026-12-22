@@ -183,3 +183,19 @@ void CLcd::Button (int x, int y, int w, int h, const char *label, unsigned scale
 	Fill (x, y, w, h, bg);
 	TextC (x + w / 2, y + (h - (int) TextH (scale)) / 2, label, scale, fg, bg);
 }
+
+void CLcd::Row (int x, int y, int w, int a0, int a1, u16 a, int b0, int b1, u16 b, u16 bg)
+{
+	if (y < 0 || y >= LCD_H || x < 0 || x + w > LCD_W || w * 2 > (int) sizeof s_Buf)
+	{
+		return;
+	}
+	for (int i = 0; i < w; i++)
+	{
+		u16 c = i >= b0 && i < b1 ? b : i >= a0 && i < a1 ? a : bg;
+		s_Buf[2 * i] = c >> 8;
+		s_Buf[2 * i + 1] = c & 0xFF;
+	}
+	Window (x, y, x + w - 1, y);
+	m_pSPI->Write (LCD_CS, s_Buf, w * 2);
+}

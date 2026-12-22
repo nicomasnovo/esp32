@@ -203,7 +203,7 @@ static u8 cmd;
 static unsigned pidx, prm[4], wx0, wx1, wy0, wy1, cx, cy;
 static int pending = -1;
 
-void SimSPIWrite (unsigned cs, const u8 *p, unsigned n)
+static void SPIWriteNow (unsigned cs, const u8 *p, unsigned n)
 {
 	if (cs != 0) return;
 	for (unsigned i = 0; i < n; i++)
@@ -233,6 +233,14 @@ void SimSPIWrite (unsigned cs, const u8 *p, unsigned n)
 			if (++cx > wx1) { cx = wx0; cy++; }
 		}
 	}
+}
+
+// La pantalla va a 16 MHz: 2 bytes por microsegundo. Así las animaciones que no usan
+// pausas (como la moneda) duran en el simulador lo mismo que en la Pi.
+void SimSPIWrite (unsigned cs, const u8 *p, unsigned n)
+{
+	SPIWriteNow (cs, p, n);
+	if (cs == 0) Tick (n / 2 + 1);
 }
 
 void SimSPIWriteRead (unsigned cs, const u8 *tx, u8 *rx, unsigned n)

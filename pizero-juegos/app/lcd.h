@@ -44,6 +44,10 @@ public:
 	void TextC (int cx, int y, const char *s, unsigned scale, u16 fg, u16 bg);	// centrado
 	void Button (int x, int y, int w, int h, const char *label, unsigned scale, u16 bg, u16 fg);
 
+	// Una fila de w pixeles en (x, y): fondo bg, con [a0, a1) en color a y, encima, [b0, b1) en color b
+	// (posiciones relativas a x). Sirve para dibujar formas que cambian en cada cuadro sin parpadeo.
+	void Row (int x, int y, int w, int a0, int a1, u16 a, int b0, int b1, u16 b, u16 bg);
+
 private:
 	void Cmd (u8 c, const u8 *pData = 0, unsigned n = 0);
 	void Window (int x0, int y0, int x1, int y1);
