@@ -23,7 +23,7 @@ Proyectos de hardware del usuario con **Raspberry Pi** y **ESP32**, uno por carp
 - **Proyecto nuevo:** carpeta propia con `README.md` en español (hardware, tabla de pines, cómo compilar y subir) y una fila en la tabla del `README.md` raíz.
 - **No se guardan** compilados ni dependencias descargables (ver `.gitignore`). Si hacen falta, agrega un script (`setup.sh`) que las recupere.
 - Las credenciales (WiFi, contraseñas) van en `src/config.h` o similar, que está ignorado. Nunca en el README ni en archivos versionados.
-- Antes de crear un repo git, hacer commits o subir algo, pregúntale al usuario.
+- Repo git en GitHub, **privado**: `nicomasnovo/esp32`, rama `main`. Debe seguir privado. Haz commit y push solo cuando el usuario lo pida.
 
 ## Entorno (Mac Apple Silicon)
 
