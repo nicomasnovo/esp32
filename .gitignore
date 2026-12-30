@@ -19,3 +19,18 @@ pizero-juegos/circle/
 pizero-juegos/app/kernel.img
 pizero-juegos/sim/bingo-sim
 pizero-juegos/sim/out/
+
+# wled-ventilador: flash.sh descarga los binarios de WLED
+wled-ventilador/firmware/
+
+# pizero-juegos: generar.sh recupera los modelos; los audios quedan guardados en sd/audios.bin
+pizero-juegos/tts/.venv/
+pizero-juegos/tts/voces/
+pizero-juegos/tts/audios/
+
+# pizero-juegos: bt/setup.sh descarga BTstack y el programa del chip Bluetooth
+pizero-juegos/btstack/
+pizero-juegos/bt/BCM43430A1.hcd
+pizero-juegos/bt/prueba/kernel.img
+pizero-juegos/bt/prueba/22.raw
+pizero-juegos/bt/prueba/sonido.wav

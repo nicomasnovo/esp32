@@ -3,6 +3,7 @@
 #   - descarga Circle (libreria bare metal) en la version probada
 #   - lo configura para Raspberry Pi Zero / Zero W (RASPPI=1)
 #   - compila libcircle.a
+#   - baja lo del Bluetooth (bt/setup.sh)
 # Requiere el toolchain "Arm GNU Toolchain" arm-none-eabi. Si esta en otro lugar:
 #   TOOLCHAIN=/ruta/al/toolchain ./setup.sh
 set -e
@@ -16,4 +17,5 @@ if [ ! -d circle ]; then
 fi
 printf 'RASPPI = 1\nPREFIX = %s/bin/arm-none-eabi-\n' "$TOOLCHAIN" > circle/Config.mk
 make -C circle/lib
+./bt/setup.sh
 echo "listo: ahora ./build.sh"

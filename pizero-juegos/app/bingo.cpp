@@ -2,6 +2,7 @@
 // Bingo 90: tocar para sacar un número (con ruleta de 3 a 10 s), sin repetir.
 //
 #include "games.h"
+#include "voz.h"
 #include <circle/util.h>
 
 #define BALL_X	125
@@ -146,6 +147,7 @@ static void DrawNumber (TApp &app)
 		}
 	}
 
+	VozCallar ();
 	Spin (app);
 
 	unsigned prev = s_Last;
@@ -160,12 +162,22 @@ static void DrawNumber (TApp &app)
 	}
 	DrawCell (p, n);
 	DrawCount (p);
+	VozNumero (n, s_Count == 90);
 }
 
 void Bingo (TApp &app)
 {
 	CLcd *p = app.pLcd;
+	if (!VozPregunta (app))		// con voz o sin voz
+	{
+		return;
+	}
 	DrawAll (p);
+	app.pTouch->Flush ();
+	if (s_Count == 0)
+	{
+		VozInicio ();
+	}
 
 	while (1)
 	{
@@ -174,6 +186,7 @@ void Bingo (TApp &app)
 
 		if (ev.Type == TouchHold)
 		{
+			VozCallar ();
 			return;
 		}
 		if (ev.Type != TouchTap)
@@ -182,6 +195,7 @@ void Bingo (TApp &app)
 		}
 		if (InMenu (ev))
 		{
+			VozCallar ();
 			return;
 		}
 		if (In (ev, s_New.x, s_New.y, s_New.w, s_New.h, 4) || s_New.bAsking)
@@ -193,6 +207,7 @@ void Bingo (TApp &app)
 				s_Count = 0;
 				s_Last = 0;
 				DrawAll (p);
+				VozInicio ();
 			}
 			continue;
 		}
