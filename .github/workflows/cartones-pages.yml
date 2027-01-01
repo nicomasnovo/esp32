@@ -31,6 +31,7 @@ jobs:
         run: |
           rm -rf _site
           mkdir -p _site/cartones
+          printf '%s\n' '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title></title></head><body></body></html>' > _site/index.html
           cp pizero-juegos/cartones/index.html _site/cartones/index.html
           test -s _site/cartones/index.html
           touch _site/.nojekyll
