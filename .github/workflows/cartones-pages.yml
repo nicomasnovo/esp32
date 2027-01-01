@@ -29,8 +29,8 @@ jobs:
           enablement: true
       - name: Preparar sitio
         run: |
-          mkdir -p _site
-          cp pizero-juegos/cartones/index.html _site/index.html
+          mkdir -p _site/cartones
+          cp pizero-juegos/cartones/index.html _site/cartones/index.html
           touch _site/.nojekyll
       - name: Subir sitio
         uses: actions/upload-pages-artifact@v3
