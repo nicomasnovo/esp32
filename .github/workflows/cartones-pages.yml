@@ -31,6 +31,10 @@ jobs:
         run: |
           mkdir -p _site/cartones
           cp pizero-juegos/cartones/index.html _site/cartones/index.html
+          cat > _site/index.html <<'EOF'
+          <!doctype html>
+          <html lang="es"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=./cartones/"><link rel="canonical" href="./cartones/"><title>Cartones de bingo</title></head><body><p><a href="./cartones/">Abrir cartones de bingo</a></p></body></html>
+          EOF
           touch _site/.nojekyll
       - name: Subir sitio
         uses: actions/upload-pages-artifact@v3
