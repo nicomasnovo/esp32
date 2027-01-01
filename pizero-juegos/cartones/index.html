@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173b32">
+<meta name="description" content="Generador de cartones digitales de bingo español de 90 bolillas.">
+<title>Cartones de bingo</title>
+<style>
+:root{color-scheme:light;--ink:#202522;--muted:#68736d;--paper:#fffefa;--line:#cbd2cc;--green:#173b32;--marked:#1d684c;--shadow:0 8px 26px rgba(26,44,34,.08)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:max(18px,env(safe-area-inset-top)) 14px max(28px,env(safe-area-inset-bottom));background:#f2f3ef;color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(100%,760px);margin:0 auto}header{text-align:center;margin:8px 0 22px}.eyebrow{margin:0 0 5px;color:var(--muted);font-size:.75rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+h1{margin:0;color:var(--green);font-size:clamp(1.8rem,7vw,2.5rem);letter-spacing:-.045em}.intro{margin:7px 0 0;color:var(--muted);font-size:.94rem}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:18px 0 22px}button{min-height:44px;border:0;border-radius:12px;padding:0 16px;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #e2a93b;outline-offset:2px}.primary{background:var(--green);color:white}.secondary{background:white;color:var(--green);border:1px solid #d8ded9}
+.cards{display:grid;gap:17px}.ticket{overflow:hidden;padding:13px 13px 12px;background:var(--paper);border:1px solid #e0e4df;border-radius:17px;box-shadow:var(--shadow)}
+.ticket-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.ticket-name{margin:0;color:var(--green);font-size:.95rem;font-weight:800}.ticket-id{color:var(--muted);font-size:.75rem;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cell{display:flex;align-items:center;justify-content:center;aspect-ratio:1.05/1;min-width:0;padding:0;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:#fff;color:#303a34;font-size:clamp(.88rem,4.3vw,1.42rem);font-weight:750;font-variant-numeric:tabular-nums;line-height:1}
+.cell.empty{background:#f5f6f3;cursor:default}.cell.marked{background:var(--marked);color:white;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2)}
+.ticket-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;color:var(--muted);font-size:.73rem}.ticket-foot button{min-height:34px;padding:0 10px;border-radius:9px;font-size:.76rem}
+.notice{min-height:20px;margin:12px 0 0;text-align:center;color:var(--muted);font-size:.8rem}footer{margin-top:22px;text-align:center;color:#879089;font-size:.72rem}
+@media(min-width:620px){.ticket{padding:16px 18px 14px}.cards{gap:20px}}
+@media print{body{padding:0;background:white}header,.actions,.notice,footer,.ticket-foot button{display:none!important}main{width:100%}.cards{gap:12mm}.ticket{break-inside:avoid;border:1px solid #999;border-radius:0;box-shadow:none}.cell{aspect-ratio:1.5/1;font-size:19pt}.cell.empty{background:white}}
+</style>
+</head>
+<body>
+<main>
+<header><p class="eyebrow">Bingo español · 90 bolillas</p><h1>Mis cartones</h1><p class="intro" id="subtitle">Tres cartones nuevos para jugar.</p></header>
+<div class="actions" id="mainActions"><button class="primary" id="generate">Generar 3 cartones</button><button class="secondary" id="reset">Desmarcar todos</button><button class="secondary" id="print">Imprimir</button></div>
+<section class="cards" id="cards" aria-live="polite"></section><p class="notice" id="notice" role="status"></p>
+<footer>Los cartones y las marcas quedan guardados en este dispositivo.</footer>
+</main>
+<script>
+(() => {
+"use strict";
+const STORAGE_KEY="bingo90-cartones-v1";
+const ranges=[[1,9],[10,19],[20,29],[30,39],[40,49],[50,59],[60,69],[70,79],[80,90]];
+const $=id=>document.getElementById(id);
+let cards=[],sharedMode=false,noticeTimer;
+const randomInt=max=>{if(max<=1)return 0;if(window.crypto&&crypto.getRandomValues){const a=new Uint32Array(1),limit=Math.floor(0x100000000/max)*max;do{crypto.getRandomValues(a)}while(a[0]>=limit);return a[0]%max}return Math.floor(Math.random()*max)};
+const shuffle=arr=>{const a=[...arr];for(let i=a.length-1;i>0;i--){const j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const combinations=count=>{const out=[];for(let mask=0;mask<8;mask++){const rows=[0,1,2].filter(r=>mask&(1<<r));if(rows.length===count)out.push(rows)}return shuffle(out)};
+function makePattern(){
+const counts=Array(9).fill(1);let extras=6;
+while(extras>0){const col=randomInt(9);if(counts[col]<3){counts[col]++;extras--}}
+const rows=[0,0,0],matrix=Array.from({length:3},()=>Array(9).fill(false));
+function place(col){
+if(col===9)return rows.every(n=>n===5);
+for(const selected of combinations(counts[col])){
+if(selected.some(r=>rows[r]>=5))continue;
+selected.forEach(r=>{rows[r]++;matrix[r][col]=true});
+const possible=rows.every(n=>n<=5&&n+(8-col)>=5);
+if(possible&&place(col+1))return true;
+selected.forEach(r=>{rows[r]--;matrix[r][col]=false});
+}return false;
+}
+return place(0)?matrix:makePattern();
+}
+function makeCard(){
+const pattern=makePattern(),grid=Array.from({length:3},()=>Array(9).fill(null));
+for(let col=0;col<9;col++){const occupied=[0,1,2].filter(row=>pattern[row][col]);const [min,max]=ranges[col];const numbers=shuffle(Array.from({length:max-min+1},(_,i)=>min+i)).slice(0,occupied.length).sort((a,b)=>a-b);occupied.forEach((row,i)=>grid[row][col]=numbers[i])}
+return{id:String(1000+randomInt(9000)),grid,marked:[]};
+}
+const signature=card=>card.grid.flat().filter(n=>n!==null).join("-");
+function makeThree(){const result=[],seen=new Set();while(result.length<3){const card=makeCard(),key=signature(card);if(!seen.has(key)){seen.add(key);result.push(card)}}return result}
+function save(){if(!sharedMode){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(cards))}catch(_){}}}
+function showNotice(message){$("notice").textContent=message;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$("notice").textContent="",2600)}
+function render(){
+const host=$("cards");host.replaceChildren();
+cards.forEach((card,index)=>{
+const article=document.createElement("article");article.className="ticket";
+const head=document.createElement("div");head.className="ticket-head";
+const name=document.createElement("h2");name.className="ticket-name";name.textContent=sharedMode?"Cartón compartido":"Cartón "+String(index+1).padStart(3,"0");
+const id=document.createElement("span");id.className="ticket-id";id.textContent="#"+card.id;head.append(name,id);
+const grid=document.createElement("div");grid.className="grid";grid.setAttribute("role","group");grid.setAttribute("aria-label","Números del cartón "+card.id);
+card.grid.flat().forEach(number=>{
+const cell=document.createElement("button");cell.type="button";cell.className="cell";
+if(number===null){cell.classList.add("empty");cell.disabled=true;cell.tabIndex=-1;cell.setAttribute("aria-hidden","true")}
+else{const marked=card.marked.includes(number);if(marked)cell.classList.add("marked");cell.textContent=number;cell.setAttribute("aria-label",number+(marked?", marcado":", sin marcar"));cell.setAttribute("aria-pressed",String(marked));cell.addEventListener("click",()=>{card.marked=marked?card.marked.filter(n=>n!==number):[...card.marked,number];save();render()})}
+grid.append(cell);
+});
+const foot=document.createElement("div");foot.className="ticket-foot";const count=document.createElement("span");count.textContent=card.marked.length+" de 15 marcados";
+const share=document.createElement("button");share.className="secondary";share.type="button";share.textContent="Compartir cartón";share.addEventListener("click",()=>shareCard(card));
+foot.append(count,share);article.append(head,grid,foot);host.append(article);
+});
+$("subtitle").textContent=sharedMode?"Marcá los números que vayan saliendo.":"Tres cartones nuevos para jugar.";
+$("generate").hidden=sharedMode;
+}
+async function shareCard(card){
+const payload=btoa(unescape(encodeURIComponent(JSON.stringify({id:card.id,grid:card.grid,marked:card.marked})))).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/g,"");
+const url=new URL(location.href);url.search="?carton="+payload;url.hash="";
+try{if(navigator.share)await navigator.share({title:"Mi cartón de bingo",url:url.toString()});else{await navigator.clipboard.writeText(url.toString());showNotice("Enlace copiado.")}}
+catch(error){if(error&&error.name!=="AbortError")showNotice("No se pudo compartir el enlace.")}
+}
+function readSharedCard(){
+const value=new URLSearchParams(location.search).get("carton");if(!value)return null;
+try{const base64=value.replace(/-/g,"+").replace(/_/g,"/"),json=decodeURIComponent(escape(atob(base64))),card=JSON.parse(json);
+const valid=card&&typeof card.id==="string"&&Array.isArray(card.grid)&&card.grid.length===3&&card.grid.every(row=>Array.isArray(row)&&row.length===9)&&Array.isArray(card.marked)&&card.grid.flat().filter(n=>n!==null).length===15&&card.grid.flat().every(n=>n===null||(Number.isInteger(n)&&n>=1&&n<=90));
+return valid?{id:card.id,grid:card.grid,marked:card.marked.filter(n=>card.grid.flat().includes(n))}:null;
+}catch(_){return null}
+}
+$("generate").addEventListener("click",()=>{sharedMode=false;cards=makeThree();history.replaceState(null,"",location.pathname);save();render();showNotice("Se generaron tres cartones nuevos.")});
+$("reset").addEventListener("click",()=>{cards.forEach(card=>card.marked=[]);save();render();showNotice("Se desmarcaron los cartones.")});
+$("print").addEventListener("click",()=>window.print());
+const shared=readSharedCard();
+if(shared){sharedMode=true;cards=[shared];$("reset").textContent="Desmarcar cartón"}
+else{try{const stored=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");const valid=Array.isArray(stored)&&stored.length===3&&stored.every(card=>card&&Array.isArray(card.grid)&&card.grid.length===3&&card.grid.every(row=>Array.isArray(row)&&row.length===9));cards=valid?stored:makeThree()}catch(_){cards=makeThree()}save()}
+render();
+})();
+</script>
+</body>
+</html>
