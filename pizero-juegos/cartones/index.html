@@ -88,7 +88,7 @@ $("subtitle").textContent=sharedMode?"Marcá los números que vayan saliendo.":"
 $("generate").hidden=sharedMode;
 }
 async function shareCard(card){
-const payload=btoa(unescape(encodeURIComponent(JSON.stringify({id:card.id,grid:card.grid,marked:card.marked})))).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/g,"");
+const payload=btoa(unescape(encodeURIComponent(JSON.stringify({id:card.id,grid:card.grid,marked:card.marked})))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
 const url=new URL(location.href);url.search="?carton="+payload;url.hash="";
 try{if(navigator.share)await navigator.share({title:"Mi cartón de bingo",url:url.toString()});else{await navigator.clipboard.writeText(url.toString());showNotice("Enlace copiado.")}}
 catch(error){if(error&&error.name!=="AbortError")showNotice("No se pudo compartir el enlace.")}
