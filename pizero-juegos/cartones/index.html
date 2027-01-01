@@ -100,7 +100,7 @@ const valid=card&&typeof card.id==="string"&&Array.isArray(card.grid)&&card.grid
 return valid?{id:card.id,grid:card.grid,marked:card.marked.filter(n=>card.grid.flat().includes(n))}:null;
 }catch(_){return null}
 }
-$("generate").addEventListener("click",()=>{sharedMode=false;cards=makeThree();history.replaceState(null,"",location.pathname);save();render();showNotice("Se generaron tres cartones nuevos.")});
+$("generate").addEventListener("click",()=>{if(cards.some(card=>card.marked.length>0)&&!window.confirm("Hay cartones con números marcados. ¿Seguro que querés reemplazarlos por tres cartones nuevos?"))return;sharedMode=false;cards=makeThree();history.replaceState(null,"",location.pathname);save();render();showNotice("Se generaron tres cartones nuevos.")});
 $("reset").addEventListener("click",()=>{cards.forEach(card=>card.marked=[]);save();render();showNotice("Se desmarcaron los cartones.")});
 $("print").addEventListener("click",()=>window.print());
 const shared=readSharedCard();
