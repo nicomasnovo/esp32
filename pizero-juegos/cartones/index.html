@@ -64,7 +64,7 @@ return{id:String(1000+randomInt(9000)),grid,marked:[]};
 }
 const signature=card=>card.grid.flat().filter(n=>n!==null).join("-");
 function makeThree(){const result=[],seen=new Set();while(result.length<3){const card=makeCard(),key=signature(card);if(!seen.has(key)){seen.add(key);result.push(card)}}return result}
-function save(){if(!sharedMode){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(cards))}catch(_){}}}
+function save(){const key=sharedMode&&cards[0]?STORAGE_KEY+"-"+cards[0].id:STORAGE_KEY;try{localStorage.setItem(key,JSON.stringify(cards))}catch(_){}}
 function showNotice(message){$("notice").textContent=message;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$("notice").textContent="",2600)}
 function render(){
 const host=$("cards");host.replaceChildren();
@@ -104,7 +104,7 @@ $("generate").addEventListener("click",()=>{sharedMode=false;cards=makeThree();h
 $("reset").addEventListener("click",()=>{cards.forEach(card=>card.marked=[]);save();render();showNotice("Se desmarcaron los cartones.")});
 $("print").addEventListener("click",()=>window.print());
 const shared=readSharedCard();
-if(shared){sharedMode=true;cards=[shared];$("reset").textContent="Desmarcar cartón"}
+if(shared){sharedMode=true;try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY+"-"+shared.id)||"null");cards=Array.isArray(saved)&&saved.length===1&&saved[0].id===shared.id?saved:[shared]}catch(_){cards=[shared]}$("reset").textContent="Desmarcar cartón"}
 else{try{const stored=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");const valid=Array.isArray(stored)&&stored.length===3&&stored.every(card=>card&&Array.isArray(card.grid)&&card.grid.length===3&&card.grid.every(row=>Array.isArray(row)&&row.length===9));cards=valid?stored:makeThree()}catch(_){cards=makeThree()}save()}
 render();
 })();
